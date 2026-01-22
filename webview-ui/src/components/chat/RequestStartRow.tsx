@@ -15,7 +15,6 @@ interface RequestStartRowProps {
 	apiReqStreamingFailedMessage?: string
 	cost?: number
 	reasoningContent?: string
-	responseStarted?: boolean
 	clineMessages: ClineMessage[]
 	mode?: Mode
 	classNames?: string
@@ -127,7 +126,6 @@ export const RequestStartRow: React.FC<RequestStartRowProps> = ({
 	apiReqStreamingFailedMessage,
 	cost,
 	reasoningContent,
-	responseStarted,
 	clineMessages,
 	mode,
 	handleToggle,
@@ -138,15 +136,16 @@ export const RequestStartRow: React.FC<RequestStartRowProps> = ({
 	const hasError = !!(apiRequestFailedMessage || apiReqStreamingFailedMessage)
 	const hasCost = cost != null
 	const hasReasoning = !!reasoningContent
-	const hasResponseStarted = !!responseStarted
+	const hasCompletionResult = clineMessages.some(
+		(msg) => msg.ask === "completion_result" || msg.say === "completion_result" || msg.ask === "plan_mode_respond",
+	)
 
 	const apiReqState: ApiReqState = hasError ? "error" : hasCost ? "final" : hasReasoning ? "thinking" : "pre"
 
 	// While reasoning is streaming, keep the Brain ThinkingBlock exactly as-is.
 	// Once response content starts (any text/tool/command), collapse into a compact
 	// "🧠 Thinking" row that can be expanded to show the reasoning only.
-	const showStreamingThinking = hasReasoning && !hasResponseStarted && !hasError && !hasCost
-	const showCollapsedThinking = hasReasoning && !showStreamingThinking
+	const showStreamingThinking = useMemo(() => hasReasoning && !hasError && !cost, [hasReasoning, hasError, cost])
 
 	// Find all exploratory tool activities that are currently in flight.
 	// Only show tools between the previous completed API request and the current incomplete one.
@@ -185,7 +184,7 @@ export const RequestStartRow: React.FC<RequestStartRowProps> = ({
 							</div>
 						) : (
 							<TypewriterText
-								text={message.partial !== false ? (mode === "plan" ? "Planning..." : "Thinking...") : ""}
+								text={message.partial !== false ? (mode === "plan" ? "Planning..." : "Working...") : ""}
 							/>
 						)}
 					</div>
@@ -193,12 +192,17 @@ export const RequestStartRow: React.FC<RequestStartRowProps> = ({
 			)}
 			{reasoningContent && (
 				<ThinkingRow
-					isExpanded={isExpanded || showStreamingThinking || showCollapsedThinking}
+					isExpanded={isExpanded || showStreamingThinking}
 					isVisible={true}
 					onToggle={handleToggle}
 					reasoningContent={reasoningContent}
-					showTitle={false}
+					showTitle={true}
 				/>
+			)}
+			{apiReqState === "thinking" && !hasCompletionResult && (
+				<div className="flex items-center text-description text-sm ml-1 mt-1.5">
+					<TypewriterText text="Working..." />
+				</div>
 			)}
 
 			{apiReqState === "error" && (
