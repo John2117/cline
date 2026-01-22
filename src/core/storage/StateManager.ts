@@ -4,6 +4,7 @@ import {
 	GlobalState,
 	GlobalStateAndSettings,
 	GlobalStateAndSettingsKey,
+	GlobalStateKey,
 	isSecretKey,
 	isSettingsKey,
 	LocalState,
@@ -75,6 +76,7 @@ export class StateManager {
 		hicapModels: Record<string, ModelInfo> | null
 		aihubmixModels: Record<string, ModelInfo> | null
 		liteLlmModels: Record<string, ModelInfo> | null
+		nvidiaNimModels: Record<string, ModelInfo> | null
 	} = {
 		openRouterModels: null,
 		groqModels: null,
@@ -85,6 +87,7 @@ export class StateManager {
 		hicapModels: null,
 		aihubmixModels: null,
 		liteLlmModels: null,
+		nvidiaNimModels: null,
 	}
 
 	// Debounced persistence state
@@ -120,9 +123,9 @@ export class StateManager {
 
 		try {
 			// Load all extension state from disk
-			const globalState = await readGlobalStateFromDisk(context)
-			const secrets = await readSecretsFromDisk(context)
-			const workspaceState = await readWorkspaceStateFromDisk(context)
+			const globalState = await readGlobalStateFromDisk(StateManager.instance.context)
+			const secrets = await readSecretsFromDisk(StateManager.instance.context)
+			const workspaceState = await readWorkspaceStateFromDisk(StateManager.instance.context)
 
 			// Populate the cache with all extension state and secrets fields
 			// Use populate method to avoid triggering persistence during initialization
@@ -192,7 +195,7 @@ export class StateManager {
 
 		// Then track the keys for persistence
 		Object.keys(updates).forEach((key) => {
-			this.pendingGlobalState.add(key as GlobalStateAndSettingsKey)
+			this.pendingGlobalState.add(key as GlobalStateKey)
 		})
 
 		// Schedule debounced persistence
@@ -324,12 +327,6 @@ export class StateManager {
 
 		// Update cache immediately for all keys
 		Object.entries(updates).forEach(([key, value]) => {
-			// Skip unchanged values as we don't want to trigger unnecessary
-			// writes & incorrectly fire an onDidChange events.
-			const current = this.secretsCache[key as keyof Secrets]
-			if (current === value) {
-				return
-			}
 			this.secretsCache[key as keyof Secrets] = value
 			this.pendingSecrets.add(key as SecretKey)
 		})
@@ -422,7 +419,8 @@ export class StateManager {
 			| "huaweiCloudMaas"
 			| "hicap"
 			| "aihubmix"
-			| "liteLlm",
+			| "liteLlm"
+			| "nvidiaNim",
 		models: Record<string, ModelInfo>,
 	): void {
 		const cacheKey = `${provider}Models` as keyof typeof this.modelInfoCache
@@ -442,7 +440,8 @@ export class StateManager {
 			| "huaweiCloudMaas"
 			| "hicap"
 			| "aihubmix"
-			| "liteLlm",
+			| "liteLlm"
+			| "nvidiaNim",
 		modelId: string,
 	): ModelInfo | undefined {
 		const cacheKey = `${provider}Models` as keyof typeof this.modelInfoCache
