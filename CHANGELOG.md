@@ -1,10 +1,65 @@
 # Changelog
 
+## 3.51.1
+
+### Patch Changes
+
+- bffca98: Add claude 4.5 haiku
+- 59251e9: fix: finalize document content during approval flow
+- bdb7cc3: feat(DiffEditRow): add button to open file in editor and show line numbers when available
+- 5d7f0f0: Expose --version in cline cli command
+- 00efcc1: fix: prevent duplicate diff errors when parallel tool calling is enabled
+- a94c4be: Log Persistence errors to PostHog
+- b2634d2: feat: add OpenAI Codex (ChatGPT Plus/Pro) provider
+
+  Users with ChatGPT Plus or Pro subscriptions can now use GPT-5 models directly through Cline without needing an API key. Authentication is handled via OAuth through OpenAI's authentication system.
+
+  Models available:
+
+  - gpt-5.2-codex (default)
+  - gpt-5.1-codex-max
+  - gpt-5.1-codex-mini
+  - gpt-5.2
+
+- dd35448: Fix two bugs in DiffViewProvider file editing:
+
+  1. **Line boundary validation**: Add `safelyTruncateDocument()` to prevent out-of-bounds line errors on JetBrains hosts (fixes #8423, #8429). The gRPC protocol strictly validates line numbers, causing "truncateDocument INTERNAL: Wrong line" errors when `truncateDocument()` was called with a line number >= document line count.
+
+  2. **Content concatenation on final update**: When replacing content without a trailing newline, the old content at line N+1 was concatenated to the new content. Fixed by extending the replacement range to cover the entire document on final update.
+
+- 0c4acd9: docs: fix outdated Ollama model names in documentation
+
+  Updated recommended Ollama models to use correct identifiers:
+
+  - Changed qwen3-coder-30b to qwen2.5-coder:32b
+  - Changed devstral-small to codellama:34b-code
+
+- 9e46e9f: OpenAI GPT-5 Codex models are now using Apply Patch tool for diff edits.
+- d7fa6b3: Fix issue where tool call ids are invalid when switching between models using the chat completion format and the responses api format.
+- c59f068: fix: improve Jupyter notebook diff view and reduce LLM context for notebook edits
+
+  - Restore switchToSpecializedEditor() for Jupyter notebook diff views that was accidentally removed during rebase
+  - Open .ipynb files in Jupyter notebook editor after save instead of leaving stale diff view
+  - Strip notebook outputs from content sent to LLM, reducing context by 95% (196KB → 9KB)
+
+- 4dd6c6d: fix: add chat output on skill use
+- 79d88f7: Adding telemetry for background exec terminal
+- d8aefba: This pull request introduces comprehensive Jupyter Notebook support for Cline, enabling AI-assisted editing of `.ipynb` files with full cell-level context awareness. The feature allows users to seamlessly work with Jupyter notebooks using Cline's AI capabilities while preserving the notebook's JSON structure.
+- 97a35d3: fix: removes retry message from UI after retry succeeds
+- fb69560: Support native tool calling for LM Studio and Ollama provider
+- f0a97da: fixing integration tests from testing framework
+- 0133b5d: add claude 4.5 opus into sap provider.
+- 13cf28d: Limite Vertex and LiteLLM options when they're remote configured
+- 4d092bf: Fix crash when the Context Menu has a type but no options
+- dca0a8f: Throttle the remote config fetch
+- 361494d: Improve history view filter menu
+- 7885c75: Add git worktree management UI for running parallel Cline sessions
+
 ## [3.51.0]
 
 ### Added
 
-- Adding OpenAI gpt-5.2-codex  model to the model picker
+- Adding OpenAI gpt-5.2-codex model to the model picker
 
 ## [3.50.0]
 
