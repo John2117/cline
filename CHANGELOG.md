@@ -2,8 +2,6 @@
 
 ## 3.51.1
 
-### Patch Changes
-
 - bffca98: Add claude 4.5 haiku
 - 59251e9: fix: finalize document content during approval flow
 - bdb7cc3: feat(DiffEditRow): add button to open file in editor and show line numbers when available
@@ -12,35 +10,35 @@
 - a94c4be: Log Persistence errors to PostHog
 - b2634d2: feat: add OpenAI Codex (ChatGPT Plus/Pro) provider
 
-  Users with ChatGPT Plus or Pro subscriptions can now use GPT-5 models directly through Cline without needing an API key. Authentication is handled via OAuth through OpenAI's authentication system.
+Users with ChatGPT Plus or Pro subscriptions can now use GPT-5 models directly through Cline without needing an API key. Authentication is handled via OAuth through OpenAI's authentication system.
 
-  Models available:
+Models available:
 
-  - gpt-5.2-codex (default)
-  - gpt-5.1-codex-max
-  - gpt-5.1-codex-mini
-  - gpt-5.2
+- gpt-5.2-codex (default)
+- gpt-5.1-codex-max
+- gpt-5.1-codex-mini
+- gpt-5.2
 
 - dd35448: Fix two bugs in DiffViewProvider file editing:
 
-  1. **Line boundary validation**: Add `safelyTruncateDocument()` to prevent out-of-bounds line errors on JetBrains hosts (fixes #8423, #8429). The gRPC protocol strictly validates line numbers, causing "truncateDocument INTERNAL: Wrong line" errors when `truncateDocument()` was called with a line number >= document line count.
+1. **Line boundary validation**: Add `safelyTruncateDocument()` to prevent out-of-bounds line errors on JetBrains hosts (fixes #8423, #8429). The gRPC protocol strictly validates line numbers, causing "truncateDocument INTERNAL: Wrong line" errors when `truncateDocument()` was called with a line number >= document line count.
 
-  2. **Content concatenation on final update**: When replacing content without a trailing newline, the old content at line N+1 was concatenated to the new content. Fixed by extending the replacement range to cover the entire document on final update.
+2. **Content concatenation on final update**: When replacing content without a trailing newline, the old content at line N+1 was concatenated to the new content. Fixed by extending the replacement range to cover the entire document on final update.
 
 - 0c4acd9: docs: fix outdated Ollama model names in documentation
 
-  Updated recommended Ollama models to use correct identifiers:
+Updated recommended Ollama models to use correct identifiers:
 
-  - Changed qwen3-coder-30b to qwen2.5-coder:32b
-  - Changed devstral-small to codellama:34b-code
+- Changed qwen3-coder-30b to qwen2.5-coder:32b
+- Changed devstral-small to codellama:34b-code
 
 - 9e46e9f: OpenAI GPT-5 Codex models are now using Apply Patch tool for diff edits.
 - d7fa6b3: Fix issue where tool call ids are invalid when switching between models using the chat completion format and the responses api format.
 - c59f068: fix: improve Jupyter notebook diff view and reduce LLM context for notebook edits
 
-  - Restore switchToSpecializedEditor() for Jupyter notebook diff views that was accidentally removed during rebase
-  - Open .ipynb files in Jupyter notebook editor after save instead of leaving stale diff view
-  - Strip notebook outputs from content sent to LLM, reducing context by 95% (196KB → 9KB)
+- Restore switchToSpecializedEditor() for Jupyter notebook diff views that was accidentally removed during rebase
+- Open .ipynb files in Jupyter notebook editor after save instead of leaving stale diff view
+- Strip notebook outputs from content sent to LLM, reducing context by 95% (196KB → 9KB)
 
 - 4dd6c6d: fix: add chat output on skill use
 - 79d88f7: Adding telemetry for background exec terminal
